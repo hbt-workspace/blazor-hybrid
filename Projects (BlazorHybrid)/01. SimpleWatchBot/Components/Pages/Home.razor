@@ -1,0 +1,33 @@
+﻿@page "/"
+@implements IDisposable
+
+<div class="home-container">
+    <p class="current-time">@currentTime</p>
+</div>
+
+@code{
+    private string currentTime = DateTime.Now.ToString("hh:mm:ss tt");
+    private System.Timers.Timer? timer;
+
+    protected override void OnInitialized()
+    {
+        timer = new System.Timers.Timer(1000);
+
+        timer.Elapsed += async (sender, e) =>
+        {
+            await InvokeAsync(() =>
+            {
+                currentTime = DateTime.Now.ToString("hh:mm:ss tt");
+                StateHasChanged();
+            });
+        };
+
+        timer.Start();
+    }
+
+    public void Dispose()
+    {
+        timer?.Stop();
+        timer?.Dispose();
+    }
+}

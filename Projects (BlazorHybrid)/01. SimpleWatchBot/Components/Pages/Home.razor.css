@@ -1,0 +1,13 @@
+.home-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+}
+
+.current-time {
+    font-size: 36px;
+    font-weight: 900;
+    color: #202432;
+    letter-spacing: 2px;
+}
