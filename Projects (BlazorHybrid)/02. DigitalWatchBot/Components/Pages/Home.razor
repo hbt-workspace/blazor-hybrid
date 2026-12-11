@@ -1,0 +1,33 @@
+﻿@page "/"
+
+@implements IDisposable
+
+<div class="clock-container">
+    <div class="digital-clock">
+        <div class="time">@currentTime.ToString("hh:mm:ss")</div>
+        <div class="period">@currentTime.ToString("tt")</div>
+        <div class="date">@currentTime.ToString("dddd, dd MMMM yyyy")</div>
+    </div>
+</div
+
+@code {
+    private DateTime currentTime = DateTime.Now;
+    private System.Threading.Timer? timer;
+
+    protected override void OnInitialized()
+    {
+        timer = new System.Threading.Timer(_ =>
+        {
+            InvokeAsync(() =>
+            {
+                currentTime = DateTime.Now;
+                StateHasChanged();
+            });
+        }, null, 0, 1000);
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+    }
+}
