@@ -1,0 +1,59 @@
+﻿@page "/"
+@using InternetConnectionBot.Services
+@implements IDisposable
+@inject InternetConnectionService ConnectionService
+
+<div class="bot-container" >
+    <img src="@statusImage" alt="Internet Connection Status" class="status-image" />
+</div>
+
+@code {
+    private string statusImage = string.Empty;
+    private System.Threading.Timer? timer;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadImagesAsync();
+        await CheckConnectionAsync();
+
+        timer = new System.Threading.Timer(async _ =>
+        {
+            await InvokeAsync(async () =>
+            {
+                await CheckConnectionAsync();
+                StateHasChanged();
+            });
+        }, null, 1000, 1000);
+    }
+
+    private async Task LoadImagesAsync()
+    {
+        greenImage = await LoadImageAsync("Assets/green_tick.png");
+        redImage = await LoadImageAsync("Assets/red_cross.png");
+    }
+
+    private async Task<string> LoadImageAsync(string fileName)
+    {
+        using var stream = await FileSystem.OpenAppPackageFileAsync(fileName);
+        using var memoryStream = new MemoryStream();
+
+        await stream.CopyToAsync(memoryStream);
+
+        return $"data:image/png;base64,{Convert.ToBase64String(memoryStream.ToArray())}";
+    }
+
+    private string greenImage = string.Empty;
+    private string redImage = string.Empty;
+
+    private async Task CheckConnectionAsync()
+    {
+        bool isConnected = await ConnectionService.IsConnectionAvailableAsync();
+        statusImage = isConnected ? greenImage : redImage;
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+    }
+}
+
