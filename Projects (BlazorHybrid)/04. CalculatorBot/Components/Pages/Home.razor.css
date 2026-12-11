@@ -1,0 +1,133 @@
+.calculator {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    padding: 14px;
+    background: #15191f;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.calculator-display {
+    flex: 1;
+    min-height: 65px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 8px 5px;
+    overflow: hidden;
+}
+
+.previous-value {
+    color: #89919d;
+    font-size: 15px;
+    margin-bottom: 8px;
+}
+
+.current-value {
+    color: #f5f7fa;
+    font-size: 38px;
+    font-weight: 600;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: clamp(16px, 8vw, 38px);
+}
+
+.calculator-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 9px;
+    height: 230px;
+    flex-shrink: 0;
+}
+
+.calculator-buttons button {
+    min-width: 0;
+    border: none;
+    border-radius: 13px;
+    background: #252b34;
+    color: #f5f7fa;
+    font-size: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.calculator-buttons button:hover {
+    background: #343d49;
+}
+
+.calculator-buttons button:active {
+    transform: scale(0.94);
+}
+
+.calculator-buttons .function {
+    background: #343d49;
+    color: #75d6a3;
+}
+
+.calculator-buttons .operator {
+    background: #263d37;
+    color: #75d6a3;
+    font-size: 23px;
+}
+
+.calculator-buttons .equals {
+    background: #36b879;
+    color: #101b16;
+    font-size: 25px;
+    font-weight: 700;
+}
+
+/* Maximized / larger window */
+@media (min-width: 600px) and (min-height: 600px) {
+
+    .calculator {
+        padding: 28px;
+        gap: 20px;
+    }
+
+    .calculator-display {
+        width: 100%;
+        max-width: 560px;
+        align-self: center;
+        padding: 20px;
+    }
+
+    .previous-value {
+        font-size: 22px;
+        margin-bottom: 15px;
+    }
+
+    .current-value {
+        /* font-size: clamp(48px, 6vw, 76px); */
+        font-size: clamp(16px, 8vw, 38px);
+    }
+
+    .calculator-buttons {
+        width: 100%;
+        max-width: 480px;
+        height: min(55vh, 520px);
+        align-self: center;
+        gap: 14px;
+    }
+
+    .calculator-buttons button {
+        border-radius: 18px;
+        font-size: 30px;
+    }
+
+    .calculator-buttons .operator {
+        font-size: 34px;
+    }
+
+    .calculator-buttons .equals {
+        font-size: 36px;
+    }
+}

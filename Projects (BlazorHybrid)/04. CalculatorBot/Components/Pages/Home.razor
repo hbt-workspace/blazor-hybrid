@@ -1,0 +1,179 @@
+﻿@page "/"
+
+<div class="calculator">
+
+    <div class="calculator-display">
+        <div class="previous-value">@previousValue</div>
+        <div class="current-value">@currentInput</div>
+    </div>
+
+    <div class="calculator-buttons">
+
+        <button class="function" @onclick="Clear">AC</button>
+        <button class="function" @onclick="ToggleSign">±</button>
+        <button class="function" @onclick="Percentage">%</button>
+        <button class="operator" @onclick="() => SetOperator('÷')">÷</button>
+
+        <button @onclick="() => AddDigit('7')">7</button>
+        <button @onclick="() => AddDigit('8')">8</button>
+        <button @onclick="() => AddDigit('9')">9</button>
+        <button class="operator" @onclick="() => SetOperator('×')">×</button>
+
+        <button @onclick="() => AddDigit('4')">4</button>
+        <button @onclick="() => AddDigit('5')">5</button>
+        <button @onclick="() => AddDigit('6')">6</button>
+        <button class="operator" @onclick="() => SetOperator('−')">−</button>
+
+        <button @onclick="() => AddDigit('1')">1</button>
+        <button @onclick="() => AddDigit('2')">2</button>
+        <button @onclick="() => AddDigit('3')">3</button>
+        <button class="operator" @onclick="() => SetOperator('+')">+</button>
+
+        <button @onclick="() => AddDigit('0')">0</button>
+        <button @onclick="AddDecimal">.</button>
+        <button class="function" @onclick="Backspace">⌫</button>
+        <button class="equals" @onclick="Calculate">=</button>
+
+    </div>
+</div>
+
+@code {
+    private string currentInput = "0";
+    private string previousValue = "0";
+    private decimal storedValue;
+    private char? pendingOperator;
+    private bool startNewNumber = true;
+
+    private void AddDigit(char digit)
+    {
+        if (startNewNumber)
+        {
+            currentInput = digit.ToString();
+            startNewNumber = false;
+        }
+        else if (currentInput.Length < 15)
+        {
+            currentInput = currentInput == "0"
+                ? digit.ToString()
+                : currentInput + digit;
+        }
+    }
+    
+    private void AddDecimal()
+    {
+        if (startNewNumber)
+        {
+            currentInput = "0.";
+            startNewNumber = false;
+        }
+        else if (!currentInput.Contains('.'))
+        {
+            currentInput += ".";
+        }
+    }
+
+    private void SetOperator(char operation)
+    {
+        if (!decimal.TryParse(currentInput, out decimal value))
+            return;
+
+        if (pendingOperator.HasValue && !startNewNumber)
+        {
+            Calculate();
+            
+            if (pendingOperator.HasValue)
+                value = decimal.Parse(currentInput);
+        }
+
+        storedValue = value;
+        pendingOperator = operation;
+
+        previousValue = $"{storedValue} {operation}";
+        startNewNumber = true;
+    }
+
+    private void Calculate()
+    {
+        if (!pendingOperator.HasValue || startNewNumber)
+            return;
+
+        decimal secondValue = decimal.Parse(currentInput);
+        decimal result;
+
+        try
+        {
+            result = pendingOperator.Value switch
+            {
+                '+' => storedValue + secondValue,
+                '−' => storedValue - secondValue,
+                '×' => storedValue * secondValue,
+                '÷' when secondValue != 0 => storedValue / secondValue,
+                '÷' => throw new DivideByZeroException(),
+                _ => secondValue
+            };
+        }
+        catch (DivideByZeroException)
+        {
+            currentInput = "Cannot divide by zero";
+            previousValue = "";
+            pendingOperator = null;
+            startNewNumber = true;
+            return;
+        }
+        catch (OverflowException)
+        {
+            currentInput = "Overflow";
+            previousValue = "";
+            pendingOperator = null;
+            startNewNumber = true;
+            return;
+        }
+
+        previousValue = $"{storedValue} {pendingOperator} {secondValue} =";
+        currentInput = result.ToString("G29");
+        pendingOperator = null;
+        startNewNumber = true;
+    }
+
+    private void Clear()
+    {
+        currentInput = "0";
+        previousValue = "0";
+        storedValue = 0;
+        pendingOperator = null;
+        startNewNumber = true;
+    }
+
+    private void ToggleSign()
+    {
+        if (currentInput == "0" || !decimal.TryParse(currentInput, out decimal value))
+            return;
+
+        currentInput = (-value).ToString("G29");
+    }
+
+    private void Percentage()
+    {
+        if (!decimal.TryParse(currentInput, out decimal value))
+            return;
+
+        currentInput = (value / 100).ToString("G29");
+        startNewNumber = true;
+    }
+
+    private void Backspace()
+    {
+        if (startNewNumber)
+            return;
+
+        if (currentInput.Length <= 1 ||
+            (currentInput.Length == 2 && currentInput.StartsWith('-')))
+        {
+            currentInput = "0";
+        }
+        else
+        {
+            currentInput = currentInput[..^1];
+        }
+    }
+}
